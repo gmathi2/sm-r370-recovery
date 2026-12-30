@@ -1,0 +1,9 @@
+.*
+!.gitignore
+__pycache__/
+*.log
+*.zip
+*.img
+*.apk
+*.bin
+*.app/
