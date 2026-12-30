@@ -7,3 +7,12 @@ __pycache__/
 *.apk
 *.bin
 *.app/
+/build/
+*.pyc
+*.pcap*
+*.btsnoop
+*.ipa
+*.dmg
+*.hex
+*.dfu
+*.elf

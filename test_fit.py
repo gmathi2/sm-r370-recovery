@@ -74,7 +74,9 @@ class Tests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(b.blocks, 3)
         self.assertEqual(b.control[-1], ("mem", "000000fd"))
 
-    @unittest.skipUnless(os.getenv("FIT_ARCHIVE"), "Optionaler Test mit Originaldatei")
+    @unittest.skipUnless(
+        os.getenv("FIT_ARCHIVE"), "Set FIT_ARCHIVE to test the original ZIP"
+    )
     async def test_full(self):
         b = Band()
         await run(b, fit.load(Path(os.environ["FIT_ARCHIVE"])))
@@ -95,3 +97,29 @@ class Tests(unittest.IsolatedAsyncioTestCase):
             + start
             + [("len", "1102"), ("mem", "000000fe"), ("mem", "000000fd")],
         )
+
+    async def test_wait_for_adapter(self):
+        b = Band()
+        states = iter([False, False, True, True])
+        await fit.transfer(
+            b,
+            {k: k for k in fit.UUID},
+            [memoryview(bytes(5))] * 2,
+            skip,
+            lambda: next(states),
+        )
+        self.assertEqual(b.packets, 2)
+        self.assertEqual(b.blocks, 2)
+
+    async def test_second_image_failure_never_reboots(self):
+        b = Band()
+
+        async def fail_next_image(_):
+            b.fail = True
+
+        with self.assertRaises(fit.RecoveryError):
+            await fit.transfer(
+                b, {k: k for k in fit.UUID}, [memoryview(bytes(8))] * 2, fail_next_image
+            )
+        self.assertEqual(b.control.count(("mem", "000000fe")), 1)
+        self.assertNotIn(("mem", "000000fd"), b.control)

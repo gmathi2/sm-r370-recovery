@@ -15,6 +15,6 @@
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>Galaxy Fit  über Bluetooth prüfen und das freigegebene Samsung-Update übertragen.</string>
+	<string>Read the Galaxy Fit firmware version and send the selected update over Bluetooth.</string>
 </dict>
 </plist>
